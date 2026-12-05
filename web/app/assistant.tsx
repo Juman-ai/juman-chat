@@ -37,6 +37,14 @@ const chatAdapter: ChatModelAdapter = {
       signal: abortSignal,
     });
 
+    if (response.status === 401) { window.location.href = "/login"; return; }
+    if (response.status === 403) {
+      const d = await response.json().catch(() => ({}));
+      const msg = d.message || "هذه الخدمة غير متاحة حاليًا.";
+      yield { content: [{ type: "text" as const, text: msg }] };
+      return;
+    }
+
     const contentType = response.headers.get("content-type") ?? "";
 
     // Structured JSON responses (not-covered, tool-call)
@@ -101,22 +109,46 @@ const chatAdapter: ChatModelAdapter = {
 
 export const Assistant = () => {
   const [tenantConfig, setTenantConfig] = useState<TenantConfig | null>(null);
+  const [disabledMessage, setDisabledMessage] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`${API_URL}/config`, { credentials: "include" })
-      .then((r) => r.json())
-      .then(setTenantConfig)
+      .then((r) => {
+        if (r.status === 401) { window.location.href = "/login"; return; }
+        if (r.status === 403)
+          return r.json().then((d) =>
+            setDisabledMessage(d.message || "هذه الخدمة غير متاحة حاليًا.")
+          );
+        return r.json();
+      })
+      .then((data) => { if (data) setTenantConfig(data); })
       .catch(() => {});
   }, []);
 
   const runtime = useLocalRuntime(chatAdapter);
+
+  if (disabledMessage) {
+    return (
+      <div className="flex items-center justify-center h-dvh">
+        <p className="text-lg opacity-80">{disabledMessage}</p>
+      </div>
+    );
+  }
 
   return (
     <TenantConfigContext.Provider value={tenantConfig}>
       <AssistantRuntimeProvider runtime={runtime}>
         <NotCoveredDataUI />
         <CreateDraftToolUI />
-        <main className="h-dvh">
+        <main className="h-dvh relative">
+          <form method="POST" action={`${API_URL}/logout`} className="absolute top-3 left-3 z-10">
+            <button
+              type="submit"
+              className="text-sm opacity-60 hover:opacity-100 transition-opacity"
+            >
+              تسجيل الخروج
+            </button>
+          </form>
           <Thread />
         </main>
       </AssistantRuntimeProvider>
