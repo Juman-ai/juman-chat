@@ -11,9 +11,16 @@ const ERROR_MESSAGES: Record<string, string> = {
   server_error: "حدث خطأ في الخادم",
 };
 
-export function StaffGate({ onSuccess }: { onSuccess: () => void }) {
+export function StaffGate({
+  onSuccess,
+  initialError = null,
+}: {
+  onSuccess: () => void;
+  // Server message from a 403 (staff workspace closed for this tenant)
+  initialError?: string | null;
+}) {
   const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -24,6 +31,10 @@ export function StaffGate({ onSuccess }: { onSuccess: () => void }) {
     setLoading(false);
     if (result.ok) {
       onSuccess();
+      return;
+    }
+    if (result.reason === "disabled") {
+      setError(result.message);
       return;
     }
     setError(ERROR_MESSAGES[result.reason] ?? "حدث خطأ غير متوقع");

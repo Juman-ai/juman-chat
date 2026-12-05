@@ -4,24 +4,44 @@
 import { useEffect, useState } from "react";
 import { StaffGate } from "@/components/juman/staff-gate";
 import { ReviewPanel } from "@/components/juman/review-panel";
-import { staffCheckSession, staffLogout } from "@/lib/staff-api";
+import { onStaffAuthFailure, staffCheckSession, staffLogout } from "@/lib/staff-api";
 
 export default function StaffPage() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  // Server message to show on the gate after a 403; null after a 401 or logout
+  const [gateMessage, setGateMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    staffCheckSession().then((valid) => setAuthenticated(valid));
+    // Any in-session 401/403 drops back to the gate
+    const off = onStaffAuthFailure((failure) => {
+      setGateMessage(failure.status === 403 ? failure.message : null);
+      setAuthenticated(false);
+    });
+    staffCheckSession().then(({ ok, message }) => {
+      setGateMessage(message);
+      setAuthenticated(ok);
+    });
+    return off;
   }, []);
 
   async function handleLogout() {
     await staffLogout();
+    setGateMessage(null);
     setAuthenticated(false);
   }
 
   if (authenticated === null) return null;
 
   if (!authenticated) {
-    return <StaffGate onSuccess={() => setAuthenticated(true)} />;
+    return (
+      <StaffGate
+        initialError={gateMessage}
+        onSuccess={() => {
+          setGateMessage(null);
+          setAuthenticated(true);
+        }}
+      />
+    );
   }
 
   return (

@@ -53,16 +53,51 @@ export type ReviewResponse = {
 
 type LoginResult =
   | { ok: true }
-  | { ok: false; reason: "invalid_code" | "rate_limited" | "network_error" | "server_error" };
+  | { ok: false; reason: "invalid_code" | "rate_limited" | "network_error" | "server_error" }
+  // 403 staff_disabled: the tenant's staff workspace is closed; message comes from the server
+  | { ok: false; reason: "disabled"; message: string };
 
-export async function staffCheckSession(): Promise<boolean> {
+// 401 = session gone (expired, revoked code) -> back to the code gate.
+// 403 = tenant's staff workspace closed -> show the server's message.
+export type StaffAuthFailure = { status: 401 } | { status: 403; message: string };
+
+const FALLBACK_403_MESSAGE = "حدث خطأ في الخادم";
+
+let authFailureHandler: ((failure: StaffAuthFailure) => void) | null = null;
+
+// The staff page registers one handler; every in-session call reports 401/403 through it.
+export function onStaffAuthFailure(handler: (failure: StaffAuthFailure) => void): () => void {
+  authFailureHandler = handler;
+  return () => {
+    if (authFailureHandler === handler) authFailureHandler = null;
+  };
+}
+
+async function serverMessage(res: Response): Promise<string> {
+  try {
+    const body = await res.clone().json();
+    if (typeof body?.message === "string" && body.message) return body.message;
+  } catch {
+    // Non-JSON body: fall through to the generic message
+  }
+  return FALLBACK_403_MESSAGE;
+}
+
+async function reportAuthFailure(res: Response): Promise<void> {
+  if (res.status === 401) authFailureHandler?.({ status: 401 });
+  else if (res.status === 403) authFailureHandler?.({ status: 403, message: await serverMessage(res) });
+}
+
+// message is set only on 403, for the gate to show; 401 and network errors show the bare gate
+export async function staffCheckSession(): Promise<{ ok: boolean; message: string | null }> {
   try {
     const res = await fetch(`${API_URL}/staff/session`, {
       credentials: "include",
     });
-    return res.ok;
+    if (res.status === 403) return { ok: false, message: await serverMessage(res) };
+    return { ok: res.ok, message: null };
   } catch {
-    return false;
+    return { ok: false, message: null };
   }
 }
 
@@ -80,6 +115,7 @@ export async function staffLogin(code: string): Promise<LoginResult> {
     });
     if (res.ok) return { ok: true };
     if (res.status === 401) return { ok: false, reason: "invalid_code" };
+    if (res.status === 403) return { ok: false, reason: "disabled", message: await serverMessage(res) };
     if (res.status === 429) return { ok: false, reason: "rate_limited" };
     return { ok: false, reason: "server_error" };
   } catch {
@@ -100,6 +136,7 @@ export async function staffReview(payload: {
     credentials: "include",
     body: JSON.stringify(payload),
   });
+  await reportAuthFailure(res);
   if (!res.ok) throw new Error(`Review failed: ${res.status}`);
   return res.json();
 }
@@ -120,6 +157,7 @@ export async function staffSuggestMeta(payload: {
     credentials: "include",
     body: JSON.stringify(payload),
   });
+  await reportAuthFailure(res);
   if (!res.ok) throw new Error(`Suggest failed: ${res.status}`);
   return res.json();
 }
@@ -157,6 +195,7 @@ export async function staffDraft(payload: {
     credentials: "include",
     body: JSON.stringify(payload),
   });
+  await reportAuthFailure(res);
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: "Draft failed" }));
     throw new Error(err.error || `Draft failed: ${res.status}`);
@@ -170,10 +209,11 @@ export async function staffFindingAction(payload: {
   check_id: string;
   clause_id: string | null;
 }): Promise<void> {
-  await fetch(`${API_URL}/staff/finding-action`, {
+  const res = await fetch(`${API_URL}/staff/finding-action`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     body: JSON.stringify(payload),
   });
+  await reportAuthFailure(res);
 }
