@@ -14,10 +14,16 @@ const ERROR_MESSAGES: Record<string, string> = {
 export function StaffGate({
   onSuccess,
   initialError = null,
+  overlay = false,
+  onLogout,
 }: {
-  onSuccess: () => void;
+  onSuccess: (tenantId: string) => void;
   // Server message from a 403 (staff workspace closed for this tenant)
   initialError?: string | null;
+  // Shown over a mounted workspace after a mid-session 401/403, so its text stays in memory
+  overlay?: boolean;
+  // Overlay only: a way out that clears the kept text. Needed on a 403, where the gate cannot be passed.
+  onLogout?: () => void;
 }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(initialError);
@@ -30,7 +36,7 @@ export function StaffGate({
     const result = await staffLogin(code);
     setLoading(false);
     if (result.ok) {
-      onSuccess();
+      onSuccess(result.tenantId);
       return;
     }
     if (result.reason === "disabled") {
@@ -41,7 +47,17 @@ export function StaffGate({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--juman-paper)]">
+    <div
+      data-testid="staff-gate"
+      role={overlay ? "dialog" : undefined}
+      aria-modal={overlay ? true : undefined}
+      className={
+        overlay
+          ? // Opaque: the kept text stays in memory but is fully hidden until a valid code is entered
+            "fixed inset-0 z-50 flex items-center justify-center bg-[var(--juman-paper)]"
+          : "flex min-h-screen items-center justify-center bg-[var(--juman-paper)]"
+      }
+    >
       <form
         onSubmit={handleSubmit}
         className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-[var(--juman-line)] bg-[var(--juman-surface)] p-8 shadow-sm"
@@ -70,6 +86,15 @@ export function StaffGate({
         >
           {loading ? "…" : "دخول"}
         </button>
+        {overlay && onLogout && (
+          <button
+            type="button"
+            onClick={onLogout}
+            className="rounded-lg border border-[var(--juman-line)] px-4 py-2 text-sm font-semibold text-[var(--juman-ink)] transition-opacity hover:opacity-80"
+          >
+            خروج
+          </button>
+        )}
       </form>
     </div>
   );

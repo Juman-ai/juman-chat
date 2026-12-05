@@ -52,7 +52,8 @@ export type ReviewResponse = {
 };
 
 type LoginResult =
-  | { ok: true }
+  // tenantId decides whether text kept from an earlier session may stay on screen
+  | { ok: true; tenantId: string }
   | { ok: false; reason: "invalid_code" | "rate_limited" | "network_error" | "server_error" }
   // 403 staff_disabled: the tenant's staff workspace is closed; message comes from the server
   | { ok: false; reason: "disabled"; message: string };
@@ -89,13 +90,17 @@ async function reportAuthFailure(res: Response): Promise<void> {
 }
 
 // message is set only on 403, for the gate to show; 401 and network errors show the bare gate
-export async function staffCheckSession(): Promise<{ ok: boolean; message: string | null }> {
+export async function staffCheckSession(): Promise<
+  { ok: true; tenantId: string } | { ok: false; message: string | null }
+> {
   try {
     const res = await fetch(`${API_URL}/staff/session`, {
       credentials: "include",
     });
     if (res.status === 403) return { ok: false, message: await serverMessage(res) };
-    return { ok: res.ok, message: null };
+    if (!res.ok) return { ok: false, message: null };
+    const body = await res.json();
+    return { ok: true, tenantId: body.tenant_id };
   } catch {
     return { ok: false, message: null };
   }
@@ -113,7 +118,10 @@ export async function staffLogin(code: string): Promise<LoginResult> {
       credentials: "include",
       body: JSON.stringify({ code }),
     });
-    if (res.ok) return { ok: true };
+    if (res.ok) {
+      const body = await res.json();
+      return { ok: true, tenantId: body.tenant_id };
+    }
     if (res.status === 401) return { ok: false, reason: "invalid_code" };
     if (res.status === 403) return { ok: false, reason: "disabled", message: await serverMessage(res) };
     if (res.status === 429) return { ok: false, reason: "rate_limited" };
