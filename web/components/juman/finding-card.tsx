@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 "use client";
 
+import { useState } from "react";
 import { type Finding, staffFindingAction } from "@/lib/staff-api";
+import { StatusBadge, StatusBox, basisLabel, findingTone } from "./status";
 
 function SourceLabel({ clauseId, source }: { clauseId: string; source: Finding["source"] }) {
   if (!source) return null;
@@ -60,10 +62,13 @@ export function FindingCard({
   onAccept: (finding: Finding) => void;
   onReject: (finding: Finding) => void;
 }) {
-  const basisLabel =
-    finding.basis === "computed" ? "فحص حاسوبي" : "اقتراح نموذج";
+  const [accepted, setAccepted] = useState(false);
+  const tone = findingTone(finding.basis, !!finding.source);
+  // Accepting changes the text, which would mark the card stale; an accepted card stays readable
+  const faded = stale && !accepted;
 
   function handleAccept() {
+    setAccepted(true);
     onAccept(finding);
     staffFindingAction({
       finding_id: finding.id,
@@ -87,31 +92,37 @@ export function FindingCard({
 
   return (
     <div
-      className={`flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 ${stale ? "opacity-40" : ""}`}
+      className={`flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 ${faded ? "opacity-40" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-[var(--juman-ink)]">{finding.message}</p>
-        <span className="shrink-0 rounded-md bg-[var(--juman-cream)] px-2 py-0.5 text-xs text-[var(--juman-navy)]">
-          {basisLabel}
-        </span>
+        <StatusBadge tone={tone}>{basisLabel(finding.basis)}</StatusBadge>
       </div>
 
       {finding.quote && (
-        <blockquote className="break-words border-r-2 border-[var(--juman-gold)] pr-3 text-xs leading-relaxed text-[var(--juman-muted)]">
+        <blockquote className="break-words border-r-2 border-[var(--juman-line)] pr-3 text-xs leading-relaxed text-[var(--juman-muted)]">
           {finding.quote}
         </blockquote>
       )}
 
-      {finding.suggestion !== null && (
-        <div className="rounded-md bg-green-50 p-2 text-xs text-green-800">
-          <span className="font-semibold">الاقتراح: </span>
-          <span className="break-words">{finding.suggestion}</span>
-        </div>
-      )}
+      {finding.suggestion !== null &&
+        (accepted ? (
+          <StatusBox tone="ok" title="تم القبول" compact>
+            <p className="break-words">
+              <span className="font-semibold">الاقتراح: </span>
+              {finding.suggestion}
+            </p>
+          </StatusBox>
+        ) : (
+          <div className="rounded-md border border-[var(--juman-line)] bg-[var(--juman-paper)] p-2 text-xs text-[var(--juman-ink)]">
+            <span className="font-semibold">الاقتراح: </span>
+            <span className="break-words">{finding.suggestion}</span>
+          </div>
+        ))}
 
       <SourceLabel clauseId={finding.clause_id} source={finding.source} />
 
-      {canAccept ? (
+      {accepted ? null : canAccept ? (
         <div className="flex gap-2">
           <button
             onClick={handleAccept}

@@ -42,6 +42,26 @@ html:root {
   --accent-foreground: var(--juman-navy);
   --border: var(--juman-line);
   --input: var(--juman-line);
-  /* Gold is accent only (focus ring). Gold text on paper/white is ~2.7:1. */
-  --ring: var(--juman-gold);
+  /* Focus ring: navy, used at 2px with a 2px offset. Gold is brand only:
+     as a ring it is 2.3:1 on cream, below the 3:1 a focus indicator needs. */
+  --ring: var(--juman-navy);
+
+  /* --- Status colours. One meaning each; always shown with an icon and a word.
+     error:     a system failure; a computed finding with a source (clause or policy)
+     note:      a model finding; a computed finding with no source; notes on a suggestion
+     ok:        "no findings" when the checks ran; an accepted suggestion
+     unchecked: skipped checks, unchecked or partly checked clauses, model did not run
+     Line colours are decoration only. Checked by web/scripts/check-contrast.mjs. */
+  --juman-status-error-text: #b91c1c;
+  --juman-status-error-fill: #fef2f2;
+  --juman-status-error-line: #fca5a5;
+  --juman-status-note-text: #92400e;
+  --juman-status-note-fill: #fffbeb;
+  --juman-status-note-line: #fcd34d;
+  --juman-status-ok-text: #166534;
+  --juman-status-ok-fill: #f0fdf4;
+  --juman-status-ok-line: #86efac;
+  --juman-status-unchecked-text: #4b5563;
+  --juman-status-unchecked-fill: #f3f4f6;
+  --juman-status-unchecked-line: #d1d5db;
 }

@@ -14,6 +14,9 @@ import {
 } from "@/lib/staff-api";
 import { DraftPanel } from "./draft-panel";
 import { FindingCard } from "./finding-card";
+import { FOCUS_RING, StatusBadge, StatusBox, StatusLine } from "./status";
+
+type SuggestField = "title" | "meta_description";
 
 type Fields = {
   title: string;
@@ -42,6 +45,7 @@ export function ReviewPanel() {
   const [staleIds, setStaleIds] = useState<Set<string>>(new Set());
   const [suggesting, setSuggesting] = useState(false);
   const [suggestion, setSuggestion] = useState<SuggestMetaResponse | null>(null);
+  const [acceptedSuggestion, setAcceptedSuggestion] = useState<Set<SuggestField>>(new Set());
 
   const manuallyEditedFields = useRef<Set<string>>(new Set());
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -159,6 +163,7 @@ export function ReviewPanel() {
   async function handleSuggest() {
     setSuggesting(true);
     setSuggestion(null);
+    setAcceptedSuggestion(new Set());
     try {
       const res = await staffSuggestMeta({
         body: fields.body,
@@ -172,26 +177,39 @@ export function ReviewPanel() {
     }
   }
 
-  function acceptSuggestion(field: "title" | "meta_description") {
+  function acceptSuggestion(field: SuggestField) {
     if (!suggestion) return;
     const value = field === "title" ? suggestion.title : suggestion.meta_description;
     // Never overwrite a field the staff member already filled
     if (fields[field].trim()) return;
     handleFieldChange(field, value, false);
-    // Clear the suggestion for that field
-    setSuggestion((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        [field]: "",  // mark as accepted
-      };
-    });
+    // Keep the line, shown as accepted
+    setAcceptedSuggestion((prev) => new Set(prev).add(field));
+  }
+
+  function suggestionAction(field: SuggestField) {
+    if (acceptedSuggestion.has(field)) {
+      return <StatusBadge tone="ok">تم القبول</StatusBadge>;
+    }
+    const filled = !!fields[field].trim();
+    return (
+      <button
+        onClick={() => acceptSuggestion(field)}
+        disabled={filled}
+        title={filled ? "الحقل ممتلئ — لن يُستبدل" : undefined}
+        className="shrink-0 rounded-md bg-[var(--juman-navy)] px-3 py-1 text-xs font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        قبول
+      </button>
+    );
   }
 
   const canSuggest = fields.body.trim().length > 0;
 
-  const inputClass =
-    "w-full rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] outline-none focus:ring-2 focus:ring-[var(--juman-gold)]";
+  const inputClass = `w-full rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`;
+
+  // Green only when every check ran; otherwise the same words, as not fully checked
+  const zeroFindingsTone = modelStatus === "ok" && skippedChecks.length === 0 ? "ok" : "unchecked";
 
   return (
     <div className="flex min-h-screen bg-[var(--juman-paper)]">
@@ -202,15 +220,11 @@ export function ReviewPanel() {
         </p>
 
         {modelStatus === "not_run" && hasReviewed && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
-            لم تعمل فحوصات النموذج — أعد المحاولة.
-          </div>
+          <StatusBox tone="unchecked" role="status" title="لم تعمل فحوصات النموذج — أعد المحاولة." />
         )}
 
         {(modelStatus === "failed" || modelStatus === "timeout") && (
-          <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
-            لم تعمل فحوصات الإملاء والنحو — أعد المحاولة.
-          </div>
+          <StatusBox tone="error" role="alert" title="لم تعمل فحوصات الإملاء والنحو — أعد المحاولة." />
         )}
 
         <label className="flex flex-col gap-1">
@@ -261,14 +275,7 @@ export function ReviewPanel() {
                   <span className="text-xs text-[var(--juman-muted)]">العنوان: </span>
                   <span className="text-sm">{suggestion.title}</span>
                 </div>
-                <button
-                  onClick={() => acceptSuggestion("title")}
-                  disabled={!!fields.title.trim()}
-                  title={fields.title.trim() ? "الحقل ممتلئ — لن يُستبدل" : undefined}
-                  className="shrink-0 rounded-md bg-[var(--juman-navy)] px-3 py-1 text-xs font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  قبول
-                </button>
+                {suggestionAction("title")}
               </div>
             )}
             {suggestion.meta_description && (
@@ -277,23 +284,16 @@ export function ReviewPanel() {
                   <span className="text-xs text-[var(--juman-muted)]">الوصف: </span>
                   <span className="text-sm">{suggestion.meta_description}</span>
                 </div>
-                <button
-                  onClick={() => acceptSuggestion("meta_description")}
-                  disabled={!!fields.meta_description.trim()}
-                  title={fields.meta_description.trim() ? "الحقل ممتلئ — لن يُستبدل" : undefined}
-                  className="shrink-0 rounded-md bg-[var(--juman-navy)] px-3 py-1 text-xs font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  قبول
-                </button>
+                {suggestionAction("meta_description")}
               </div>
             )}
             {suggestion.computed_findings.length > 0 && (
-              <div className="text-xs text-amber-700">
+              <StatusLine tone="note" className="text-xs">
                 <span className="font-semibold">ملاحظات: </span>
                 {suggestion.computed_findings.map((f, i) => (
                   <span key={i}>{f.message}{i < suggestion.computed_findings.length - 1 ? " | " : ""}</span>
                 ))}
-              </div>
+              </StatusLine>
             )}
           </div>
         )}
@@ -344,9 +344,9 @@ export function ReviewPanel() {
         )}
 
         {hasReviewed && findings.length === 0 && !skippedChecks.some((s) => s.reason === "الحقل فارغ") && (
-          <p data-testid="zero-findings" className="text-xs text-green-700">
+          <StatusLine testId="zero-findings" tone={zeroFindingsTone} className="text-xs">
             {modelStatus === "ok" ? "لا توجد ملاحظات." : "لا توجد ملاحظات من الفحوصات الحاسوبية."}
-          </p>
+          </StatusLine>
         )}
 
         {findings.map((f) => (
@@ -360,16 +360,13 @@ export function ReviewPanel() {
         ))}
 
         {skippedChecks.length > 0 && (
-          <div className="flex flex-col gap-1 rounded-lg border border-amber-300 bg-amber-50 p-3">
-            <span className="text-xs font-semibold text-amber-800">
-              فحوصات لم تُجرَ:
-            </span>
+          <StatusBox tone="unchecked" title="فحوصات لم تُجرَ:" compact>
             {skippedChecks.map((sc) => (
-              <div key={sc.check_id} className="text-xs text-amber-700">
+              <p key={sc.check_id}>
                 {sc.name}: {sc.reason}
-              </div>
+              </p>
             ))}
-          </div>
+          </StatusBox>
         )}
 
         {uncheckedClauses.length > 0 && (
@@ -383,10 +380,14 @@ export function ReviewPanel() {
                 <span className="text-[var(--juman-muted)]"> (ص {uc.page})</span>
                 <span className="break-words"> — «{uc.text}»</span>
                 {uc.status === "partial" && uc.scope_notice && (
-                  <p className="mt-1 text-[var(--juman-teal)]">فُحص جزئيًا: {uc.scope_notice}</p>
+                  <StatusLine tone="unchecked" icon="partial" className="mt-1">
+                    فُحص جزئيًا: {uc.scope_notice}
+                  </StatusLine>
                 )}
                 {uc.status !== "partial" && (
-                  <span className="text-[var(--juman-muted)]"> — لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}</span>
+                  <StatusLine tone="unchecked" className="mt-1">
+                    لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}
+                  </StatusLine>
                 )}
               </div>
             ))}
@@ -394,11 +395,22 @@ export function ReviewPanel() {
         )}
 
         {policyStatus && hasReviewed && (
-          <div className="rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 text-xs text-[var(--juman-ink)]">
-            <span className="font-semibold">سياسة المحتوى: </span>
-            <span className={policyStatus.has_policy ? "text-[var(--juman-teal)]" : "text-[var(--juman-muted)]"}>
-              {policyStatus.message}
-            </span>
+          <div
+            data-testid="policy-status"
+            className="rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 text-xs text-[var(--juman-ink)]"
+          >
+            {policyStatus.has_policy ? (
+              <p>
+                <span className="font-semibold">سياسة المحتوى: </span>
+                {policyStatus.message}
+              </p>
+            ) : (
+              // No written policy: those rules were not checked
+              <StatusLine tone="unchecked">
+                <span className="font-semibold">سياسة المحتوى: </span>
+                {policyStatus.message}
+              </StatusLine>
+            )}
           </div>
         )}
 
