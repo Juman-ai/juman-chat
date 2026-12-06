@@ -386,7 +386,7 @@ export function ReviewPanel() {
                   <p className="mt-1 text-[var(--juman-teal)]">فُحص جزئيًا: {uc.scope_notice}</p>
                 )}
                 {uc.status !== "partial" && (
-                  <span className="text-[var(--juman-muted)]"> — لم يُفحص</span>
+                  <span className="text-[var(--juman-muted)]"> — لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}</span>
                 )}
               </div>
             ))}

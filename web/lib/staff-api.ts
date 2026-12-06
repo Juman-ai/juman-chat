@@ -32,6 +32,8 @@ export type UncheckedClause = {
   page: number;
   status?: "not_checked" | "partial";
   scope_notice?: string;
+  // Why a not_checked clause was not checked; the server writes the wording
+  reason?: string;
 };
 
 export type PolicyStatus = {
@@ -45,7 +47,8 @@ export type ReviewResponse = {
   findings: Finding[];
   unchecked_clauses: UncheckedClause[];
   wording_notice: string | null;
-  model_status: "ok" | "failed" | "timeout" | "not_run" | null;
+  // "off": the model check is switched off on the server; no retry banner
+  model_status: "ok" | "failed" | "timeout" | "not_run" | "off" | null;
   policy_status: PolicyStatus;
   skipped_checks: Array<{ check_id: string; name: string; reason: string }>;
   traceability: Record<string, unknown>;
