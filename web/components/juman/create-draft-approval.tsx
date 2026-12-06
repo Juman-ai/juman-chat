@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { makeAssistantToolUI } from "@assistant-ui/react";
 import { t } from "@/lib/strings";
+import { JumanButton } from "./button";
 import { StatusBox } from "./status";
 
 const API_URL =
@@ -82,13 +83,13 @@ export const CreateDraftToolUI = makeAssistantToolUI<CreateDraftArgs, string>({
       <div
         role="alertdialog"
         aria-label={t.approvalTitle}
-        className="rounded-xl border border-[var(--juman-line)] bg-[var(--juman-cream)] px-4 py-4 font-[var(--font-juman)]"
+        className="rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] px-4 py-4 font-[var(--font-juman)]"
       >
         <p className="mb-3 text-sm font-bold text-[var(--juman-navy)]">
           {t.approvalTitle}
         </p>
 
-        <div className="mb-3 space-y-1 rounded-lg bg-[var(--juman-paper)] p-3 text-sm text-[var(--juman-ink)]">
+        <div className="mb-3 space-y-1 rounded-[16px] bg-[var(--juman-paper)] p-3 text-sm text-[var(--juman-ink)]">
           <p>
             <span className="font-semibold">{t.draftTitle}:</span> {args.title}
           </p>
@@ -104,22 +105,12 @@ export const CreateDraftToolUI = makeAssistantToolUI<CreateDraftArgs, string>({
         <p className="mb-3 text-xs text-[var(--juman-muted)]">{t.approvalPending}</p>
 
         <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => handleDecision(true)}
-            className="rounded-lg bg-[var(--juman-teal)] px-4 py-2 text-sm font-semibold text-white transition-opacity disabled:opacity-50"
-          >
-            {t.approve}
-          </button>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => handleDecision(false)}
-            className="rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-4 py-2 text-sm font-semibold text-[var(--juman-ink)] transition-opacity disabled:opacity-50"
-          >
+          <JumanButton level="secondary" disabled={submitting} onClick={() => handleDecision(false)}>
             {t.reject}
-          </button>
+          </JumanButton>
+          <JumanButton level="primary" disabled={submitting} onClick={() => handleDecision(true)}>
+            {t.approve}
+          </JumanButton>
         </div>
       </div>
     );

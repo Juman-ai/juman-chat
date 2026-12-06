@@ -61,8 +61,23 @@ for (const tone of TONES) {
 }
 for (const bg of BACKGROUNDS) add("ring", bg, 3, "focus ring");
 add("juman-paper", "juman-navy", 4.5, "button: paper on navy");
-add("juman-surface", "juman-teal", 4.5, "button: white on teal");
 add("juman-ink", "juman-cream", 4.5, "ink on cream");
+add("juman-ink", "juman-paper", 4.5, "quiet button: ink on paper");
+add("juman-navy", "juman-paper", 4.5, "navy link on paper");
+add("juman-navy", "juman-surface", 4.5, "navy link on white");
+add("juman-navy", "juman-cream", 4.5, "navy link on cream");
+add(
+  "juman-status-unchecked-text",
+  "juman-paper",
+  4.5,
+  "disabled-accept reason on paper",
+);
+add(
+  "juman-status-unchecked-text",
+  "juman-cream",
+  4.5,
+  "disabled-accept reason on cream",
+);
 // Policy line in the findings sidebar (white card)
 add("juman-ink", "juman-surface", 4.5, "policy line, with a policy: ink");
 add(

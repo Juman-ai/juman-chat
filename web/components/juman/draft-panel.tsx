@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { type DraftResponse, staffDraft } from "@/lib/staff-api";
+import { JumanButton } from "./button";
 import { FOCUS_RING, StatusBadge, StatusBox, basisLabel, findingTone } from "./status";
 
 type UseDraftPayload = { title: string; meta_description: string; body: string };
@@ -39,8 +40,10 @@ export function DraftPanel({
 
   function handleUseDraft() {
     if (!result) return;
-    // Check if any field already has text
-    const hasExisting = currentFields.title.trim() || currentFields.meta_description.trim() || currentFields.body.trim();
+    const hasExisting =
+      currentFields.title.trim() ||
+      currentFields.meta_description.trim() ||
+      currentFields.body.trim();
     if (hasExisting && !confirmReplace) {
       setConfirmReplace(true);
       return;
@@ -61,10 +64,10 @@ export function DraftPanel({
     await navigator.clipboard.writeText(text);
   }
 
-  const inputClass = `w-full rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`;
+  const inputClass = `w-full rounded-[12px] border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`;
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-4">
+    <div className="flex flex-col gap-4 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-surface)] p-4">
       <h3 className="text-sm font-bold text-[var(--juman-navy)]">صياغة مسودة</h3>
 
       <label className="flex flex-col gap-1">
@@ -78,30 +81,36 @@ export function DraftPanel({
       </label>
 
       <div className="flex flex-wrap gap-3">
-        <button
-          onClick={handleDraft}
-          disabled={drafting || !notes.trim()}
-          className="rounded-lg bg-[var(--juman-navy)] px-5 py-2 text-sm font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {drafting ? "جارٍ الصياغة…" : "صياغة مسودة"}
-        </button>
         {result && (
-          <>
-            <button
-              onClick={handleUseDraft}
-              className="rounded-lg bg-[var(--juman-teal)] px-5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            >
-              {confirmReplace ? "الحقول ممتلئة — هل تريد الاستبدال؟" : "استخدم المسودة"}
-            </button>
-            <button
-              onClick={handleCopy}
-              className="rounded-lg border border-[var(--juman-line)] px-5 py-2 text-sm font-semibold text-[var(--juman-ink)] transition-opacity hover:opacity-80"
-            >
-              نسخ المسودة
-            </button>
-          </>
+          <JumanButton level="secondary" onClick={handleCopy}>
+            انسخ المسودة
+          </JumanButton>
+        )}
+        <JumanButton
+          level={result ? "secondary" : "primary"}
+          onClick={handleDraft}
+          disabled={!notes.trim()}
+          loading={drafting}
+          loadingLabel="جارٍ الصياغة…"
+        >
+          اكتب مسودة
+        </JumanButton>
+        {result && !confirmReplace && (
+          <JumanButton level="primary" onClick={handleUseDraft}>
+            استخدم المسودة
+          </JumanButton>
         )}
       </div>
+      {confirmReplace && (
+        <div className="flex gap-3">
+          <JumanButton level="secondary" size="sm" onClick={() => setConfirmReplace(false)}>
+            إلغاء
+          </JumanButton>
+          <JumanButton level="primary" size="sm" onClick={() => { handleUseDraft(); }}>
+            استبدل
+          </JumanButton>
+        </div>
+      )}
 
       {error && (
         <StatusBox tone="error" role="alert" title={error} />
@@ -112,7 +121,7 @@ export function DraftPanel({
           {result.sources_notice && (
             <StatusBox tone="note" title={result.sources_notice} />
           )}
-          <div className="flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] p-4">
+          <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-paper)] p-4">
             <div>
               <span className="text-xs font-semibold text-[var(--juman-muted)]">العنوان: </span>
               <span className="text-sm font-semibold text-[var(--juman-ink)]">{result.draft.title}</span>
@@ -127,12 +136,12 @@ export function DraftPanel({
           </div>
 
           {result.draft.sources.length > 0 && (
-            <div className="flex flex-col gap-1 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
+            <div className="flex flex-col gap-1 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
               <span className="text-xs font-semibold text-[var(--juman-ink)]">المصادر:</span>
               {result.draft.sources.map((s) => (
                 <div key={s.index} className="text-xs text-[var(--juman-ink)]">
                   [{s.index}]{" "}
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[var(--juman-teal)] underline">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[var(--juman-navy)] underline">
                     {s.title}
                   </a>
                 </div>
@@ -141,7 +150,7 @@ export function DraftPanel({
           )}
 
           {result.review.findings.length > 0 && (
-            <div className="flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] p-3">
+            <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-paper)] p-3">
               <span className="text-xs font-semibold text-[var(--juman-ink)]">ملاحظات على المسودة:</span>
               {result.review.findings.map((f, i) => (
                 <div key={i} className="flex items-start gap-2 text-xs text-[var(--juman-ink)]">

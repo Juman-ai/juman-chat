@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { staffLogin } from "@/lib/staff-api";
+import { JumanButton } from "./button";
 import { FOCUS_RING, StatusLine } from "./status";
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -55,13 +56,13 @@ export function StaffGate({
       className={
         overlay
           ? // Opaque: the kept text stays in memory but is fully hidden until a valid code is entered
-            "fixed inset-0 z-50 flex items-center justify-center bg-[var(--juman-paper)]"
-          : "flex min-h-screen items-center justify-center bg-[var(--juman-paper)]"
+            "fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--juman-paper)]"
+          : "flex min-h-screen flex-col items-center justify-center bg-[var(--juman-paper)]"
       }
     >
       <form
         onSubmit={handleSubmit}
-        className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-[var(--juman-line)] bg-[var(--juman-surface)] p-8 shadow-sm"
+        className="flex w-full max-w-sm flex-col gap-4 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-surface)] p-8 shadow-sm"
       >
         <label
           htmlFor="staff-code"
@@ -74,7 +75,7 @@ export function StaffGate({
           type="password"
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          className={`rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`}
+          className={`rounded-[12px] border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`}
           autoFocus
         />
         {error && (
@@ -82,23 +83,29 @@ export function StaffGate({
             {error}
           </StatusLine>
         )}
-        <button
+        <JumanButton
           type="submit"
-          disabled={loading || !code}
-          className="rounded-lg bg-[var(--juman-navy)] px-4 py-2 text-sm font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+          level="primary"
+          disabled={!code}
+          loading={loading}
+          loadingLabel="جارٍ الدخول…"
         >
-          {loading ? "…" : "دخول"}
-        </button>
+          ادخل
+        </JumanButton>
         {overlay && onLogout && (
-          <button
-            type="button"
-            onClick={onLogout}
-            className="rounded-lg border border-[var(--juman-line)] px-4 py-2 text-sm font-semibold text-[var(--juman-ink)] transition-opacity hover:opacity-80"
-          >
-            خروج
-          </button>
+          <JumanButton type="button" level="secondary" onClick={onLogout}>
+            سجّل الخروج
+          </JumanButton>
         )}
       </form>
+      {!overlay && (
+        <a
+          href="/login"
+          className="mt-3 text-center text-sm text-[var(--juman-navy)] no-underline hover:underline focus-visible:underline"
+        >
+          زائر؟ ادخل من هنا
+        </a>
+      )}
     </div>
   );
 }

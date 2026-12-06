@@ -9,6 +9,7 @@ import {
   type ChatModelRunResult,
 } from "@assistant-ui/react";
 import { Thread } from "@/components/assistant-ui/elements/thread.aui";
+import { JumanButton } from "@/components/juman/button";
 import { NotCoveredDataUI } from "@/components/juman/not-covered";
 import { CreateDraftToolUI } from "@/components/juman/create-draft-approval";
 
@@ -142,12 +143,9 @@ export const Assistant = () => {
         <CreateDraftToolUI />
         <main className="h-dvh relative">
           <form method="POST" action={`${API_URL}/logout`} className="absolute top-3 left-3 z-10">
-            <button
-              type="submit"
-              className="text-sm opacity-60 hover:opacity-100 transition-opacity"
-            >
-              تسجيل الخروج
-            </button>
+            <JumanButton type="submit" level="quiet" size="sm">
+              سجّل الخروج
+            </JumanButton>
           </form>
           <Thread />
         </main>
