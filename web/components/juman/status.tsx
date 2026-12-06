@@ -40,7 +40,7 @@ const TONE_CLASSES: Record<
 
 /** Focus ring for Juman inputs: navy, 2px, 2px offset. */
 export const FOCUS_RING =
-  "outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--juman-paper)]";
+  "outline-none focus-visible:ring-2 focus-visible:ring-[var(--juman-navy)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--juman-paper)]";
 
 /**
  * Tone of a finding. Computed with a source (published clause or tenant
@@ -195,7 +195,7 @@ export function StatusBox({
     <div
       role={role}
       data-juman-status={tone}
-      className={`flex flex-col gap-1 rounded-lg border ${size} ${c.fill} ${c.line} ${c.text} ${className}`}
+      className={`flex flex-col gap-1 rounded-[16px] border ${size} ${c.fill} ${c.line} ${c.text} ${className}`}
     >
       <p className="flex items-start gap-2 font-semibold">
         <StatusIcon

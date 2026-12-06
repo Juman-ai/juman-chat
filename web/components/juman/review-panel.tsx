@@ -12,6 +12,7 @@ import {
   staffReview,
   staffSuggestMeta,
 } from "@/lib/staff-api";
+import { JumanButton } from "./button";
 import { DraftPanel } from "./draft-panel";
 import { FindingCard } from "./finding-card";
 import { FOCUS_RING, StatusBadge, StatusBox, StatusLine } from "./status";
@@ -193,20 +194,27 @@ export function ReviewPanel() {
     }
     const filled = !!fields[field].trim();
     return (
-      <button
-        onClick={() => acceptSuggestion(field)}
-        disabled={filled}
-        title={filled ? "الحقل ممتلئ — لن يُستبدل" : undefined}
-        className="shrink-0 rounded-md bg-[var(--juman-navy)] px-3 py-1 text-xs font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        قبول
-      </button>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <JumanButton
+          level="primary"
+          size="sm"
+          onClick={() => acceptSuggestion(field)}
+          disabled={filled}
+        >
+          اقبل
+        </JumanButton>
+        {filled && (
+          <StatusLine tone="unchecked" className="text-xs">
+            الحقل ممتلئ — لن يُستبدل
+          </StatusLine>
+        )}
+      </div>
     );
   }
 
   const canSuggest = fields.body.trim().length > 0;
 
-  const inputClass = `w-full rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`;
+  const inputClass = `w-full rounded-[12px] border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`;
 
   // Green only when every check ran; otherwise the same words, as not fully checked
   const zeroFindingsTone = modelStatus === "ok" && skippedChecks.length === 0 ? "ok" : "unchecked";
@@ -267,7 +275,7 @@ export function ReviewPanel() {
 
         {/* Suggestion proposal */}
         {suggestion && (
-          <div className="flex flex-col gap-3 rounded-lg border border-[var(--juman-teal)] bg-[var(--juman-cream)] p-4">
+          <div className="flex flex-col gap-3 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-4">
             <span className="text-sm font-semibold text-[var(--juman-navy)]">اقتراح عنوان ووصف</span>
             {suggestion.title && (
               <div className="flex items-start gap-2">
@@ -299,26 +307,26 @@ export function ReviewPanel() {
         )}
 
         <div className="flex gap-3">
-          <button
-            onClick={handleReview}
-            disabled={reviewing}
-            className="rounded-lg bg-[var(--juman-navy)] px-5 py-2 text-sm font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {reviewing ? "جارٍ المراجعة…" : "مراجعة"}
-          </button>
-          <button
+          <JumanButton level="secondary" onClick={handleCopyFinal}>
+            انسخ النص النهائي
+          </JumanButton>
+          <JumanButton
+            level="secondary"
             onClick={handleSuggest}
-            disabled={suggesting || !canSuggest}
-            className="rounded-lg border border-[var(--juman-teal)] px-5 py-2 text-sm font-semibold text-[var(--juman-teal)] transition-opacity hover:opacity-80 disabled:opacity-50"
+            disabled={!canSuggest}
+            loading={suggesting}
+            loadingLabel="جارٍ الاقتراح…"
           >
-            {suggesting ? "جارٍ الاقتراح…" : "اقتراح عنوان ووصف"}
-          </button>
-          <button
-            onClick={handleCopyFinal}
-            className="rounded-lg border border-[var(--juman-line)] px-5 py-2 text-sm font-semibold text-[var(--juman-ink)] transition-opacity hover:opacity-80"
+            اقترح عنوانًا ووصفًا
+          </JumanButton>
+          <JumanButton
+            level="primary"
+            onClick={handleReview}
+            loading={reviewing}
+            loadingLabel="جارٍ المراجعة…"
           >
-            نسخ النص النهائي
-          </button>
+            راجع النص
+          </JumanButton>
         </div>
 
         {/* Draft panel — always available */}
@@ -370,7 +378,7 @@ export function ReviewPanel() {
         )}
 
         {uncheckedClauses.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
+          <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
             <span className="text-xs font-semibold text-[var(--juman-ink)]">
               حالة الضوابط:
             </span>
@@ -397,7 +405,7 @@ export function ReviewPanel() {
         {policyStatus && hasReviewed && (
           <div
             data-testid="policy-status"
-            className="rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 text-xs text-[var(--juman-ink)]"
+            className="rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 text-xs text-[var(--juman-ink)]"
           >
             {policyStatus.has_policy ? (
               <p>

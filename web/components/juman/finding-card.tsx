@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { type Finding, staffFindingAction } from "@/lib/staff-api";
+import { JumanButton } from "./button";
 import { StatusBadge, StatusBox, basisLabel, findingTone } from "./status";
 
 function SourceLabel({ clauseId, source }: { clauseId: string; source: Finding["source"] }) {
@@ -31,7 +32,7 @@ function SourceLabel({ clauseId, source }: { clauseId: string; source: Finding["
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--juman-teal)] underline"
+            className="text-[var(--juman-navy)] underline"
           >
             فتح المستند
           </a>
@@ -92,7 +93,7 @@ export function FindingCard({
 
   return (
     <div
-      className={`flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 ${faded ? "opacity-40" : ""}`}
+      className={`flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-surface)] p-3 ${faded ? "opacity-40" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-[var(--juman-ink)]">{finding.message}</p>
@@ -124,29 +125,17 @@ export function FindingCard({
 
       {accepted ? null : canAccept ? (
         <div className="flex gap-2">
-          <button
-            onClick={handleAccept}
-            disabled={stale}
-            className="rounded-md bg-[var(--juman-navy)] px-3 py-1 text-xs font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            قبول
-          </button>
-          <button
-            onClick={handleReject}
-            disabled={stale}
-            className="rounded-md border border-[var(--juman-line)] px-3 py-1 text-xs font-semibold text-[var(--juman-ink)] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            رفض
-          </button>
+          <JumanButton level="secondary" size="sm" onClick={handleReject} disabled={stale}>
+            ارفض
+          </JumanButton>
+          <JumanButton level="primary" size="sm" onClick={handleAccept} disabled={stale}>
+            اقبل
+          </JumanButton>
         </div>
       ) : (
-        <button
-          onClick={handleReject}
-          disabled={stale}
-          className="w-fit rounded-md border border-[var(--juman-line)] px-3 py-1 text-xs font-semibold text-[var(--juman-ink)] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
-        >
+        <JumanButton level="secondary" size="sm" onClick={handleReject} disabled={stale}>
           تجاهل
-        </button>
+        </JumanButton>
       )}
     </div>
   );
