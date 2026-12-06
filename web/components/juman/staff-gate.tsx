@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { staffLogin } from "@/lib/staff-api";
+import { FOCUS_RING, StatusLine } from "./status";
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_code: "رمز الدخول غير صحيح",
@@ -73,11 +74,13 @@ export function StaffGate({
           type="password"
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          className="rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] outline-none focus:ring-2 focus:ring-[var(--juman-gold)]"
+          className={`rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`}
           autoFocus
         />
         {error && (
-          <p data-testid="gate-error" className="text-sm font-medium text-red-600">{error}</p>
+          <StatusLine testId="gate-error" tone="error" className="text-sm font-medium">
+            {error}
+          </StatusLine>
         )}
         <button
           type="submit"

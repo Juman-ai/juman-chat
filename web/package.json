@@ -9,6 +9,7 @@
     "start": "next start",
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
+    "check:contrast": "node scripts/check-contrast.mjs",
     "lint": "oxlint && oxfmt --check",
     "lint:fix": "oxlint --fix && oxfmt"
   },

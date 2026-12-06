@@ -52,7 +52,7 @@ const strings = {
     approve: "موافقة",
     reject: "رفض",
     approved: "تمت الموافقة",
-    rejected: "تم الرفض",
+    rejected: "مرفوض",
     approvalPending: "في انتظار قرارك…",
     errorOccurred: "حدث خطأ",
     connectionError: "خطأ في الاتصال",

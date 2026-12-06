@@ -28,13 +28,10 @@ export const NotCoveredDataUI = makeAssistantDataUI({
     return (
       <div
         role="status"
-        className="flex flex-col gap-2 rounded-xl border-2 border-[var(--juman-gold)] bg-[var(--juman-cream)] px-4 py-3 font-[var(--font-juman)]"
+        className="flex flex-col gap-2 rounded-xl border border-[var(--juman-line)] bg-[var(--juman-surface)] px-4 py-3 font-[var(--font-juman)]"
       >
         {message && (
-          <div className="flex items-center gap-3">
-            <span className="text-xl" aria-hidden="true">⚠️</span>
-            <p className="text-sm font-semibold text-[var(--juman-ink)]">{message}</p>
-          </div>
+          <p className="text-sm font-semibold text-[var(--juman-ink)]">{message}</p>
         )}
         {safeContact && (
           <p className="flex items-center gap-2 text-sm text-[var(--juman-ink)]">
@@ -43,7 +40,7 @@ export const NotCoveredDataUI = makeAssistantDataUI({
               href={safeContact.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg bg-[var(--juman-gold)] px-4 py-1.5 font-semibold text-white transition-opacity hover:opacity-80"
+              className="rounded-lg bg-[var(--juman-navy)] px-4 py-1.5 font-semibold text-[var(--juman-paper)] transition-opacity hover:opacity-90"
             >
               {safeContact.label || safeContact.url}
             </a>

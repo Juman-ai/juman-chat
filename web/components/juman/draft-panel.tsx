@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { type DraftResponse, staffDraft } from "@/lib/staff-api";
+import { FOCUS_RING, StatusBadge, StatusBox, basisLabel, findingTone } from "./status";
 
 type UseDraftPayload = { title: string; meta_description: string; body: string };
 
@@ -60,8 +61,7 @@ export function DraftPanel({
     await navigator.clipboard.writeText(text);
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] outline-none focus:ring-2 focus:ring-[var(--juman-gold)]";
+  const inputClass = `w-full rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`;
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-surface)] p-4">
@@ -104,17 +104,13 @@ export function DraftPanel({
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
-          {error}
-        </div>
+        <StatusBox tone="error" role="alert" title={error} />
       )}
 
       {result && (
         <div className="flex flex-col gap-4">
           {result.sources_notice && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
-              {result.sources_notice}
-            </div>
+            <StatusBox tone="note" title={result.sources_notice} />
           )}
           <div className="flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] p-4">
             <div>
@@ -145,12 +141,15 @@ export function DraftPanel({
           )}
 
           {result.review.findings.length > 0 && (
-            <div className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
-              <span className="text-xs font-semibold text-amber-800">ملاحظات على المسودة:</span>
+            <div className="flex flex-col gap-2 rounded-lg border border-[var(--juman-line)] bg-[var(--juman-paper)] p-3">
+              <span className="text-xs font-semibold text-[var(--juman-ink)]">ملاحظات على المسودة:</span>
               {result.review.findings.map((f, i) => (
-                <div key={i} className="text-xs text-amber-700">
-                  <span className="font-semibold">{f.check_id}: </span>
-                  {f.message}
+                <div key={i} className="flex items-start gap-2 text-xs text-[var(--juman-ink)]">
+                  <StatusBadge tone={findingTone(f.basis, !!f.clause_id)}>{basisLabel(f.basis)}</StatusBadge>
+                  <p className="min-w-0 break-words">
+                    <span className="font-semibold">{f.check_id}: </span>
+                    {f.message}
+                  </p>
                 </div>
               ))}
             </div>

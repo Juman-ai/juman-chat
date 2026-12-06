@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { makeAssistantToolUI } from "@assistant-ui/react";
 import { t } from "@/lib/strings";
+import { StatusBox } from "./status";
 
 const API_URL =
   process.env.NEXT_PUBLIC_JUMAN_API_URL ?? "http://localhost:8000";
@@ -59,30 +60,20 @@ export const CreateDraftToolUI = makeAssistantToolUI<CreateDraftArgs, string>({
       } catch {
         parsed = { status: "error", message: result };
       }
-      const isApproved = parsed.status === "approved";
-      const isError = parsed.status === "error";
+      // Error: red. Approved (an accepted suggestion): green. Rejected: grey.
+      const tone =
+        parsed.status === "error" ? "error" : parsed.status === "approved" ? "ok" : "unchecked";
+      const word =
+        tone === "error" ? t.errorOccurred : tone === "ok" ? t.approved : t.rejected;
       return (
-        <div
+        <StatusBox
+          tone={tone}
           role="status"
-          className="rounded-xl border-2 px-4 py-3 font-[var(--font-juman)]"
-          style={{
-            borderColor: isError
-              ? "#c33"
-              : isApproved
-                ? "var(--juman-teal)"
-                : "var(--juman-gold)",
-            backgroundColor: isError
-              ? "color-mix(in srgb, #c33 8%, var(--juman-paper))"
-              : isApproved
-                ? "color-mix(in srgb, var(--juman-teal) 10%, var(--juman-paper))"
-                : "var(--juman-cream)",
-          }}
+          title={word}
+          className="font-[var(--font-juman)]"
         >
-          <p className="text-sm font-bold text-[var(--juman-ink)]">
-            {isError ? t.errorOccurred : isApproved ? t.approved : t.rejected}
-          </p>
-          <p className="mt-1 text-sm text-[var(--juman-ink)]">{parsed.message}</p>
-        </div>
+          <p className="text-sm text-[var(--juman-ink)]">{parsed.message}</p>
+        </StatusBox>
       );
     }
 
@@ -91,7 +82,7 @@ export const CreateDraftToolUI = makeAssistantToolUI<CreateDraftArgs, string>({
       <div
         role="alertdialog"
         aria-label={t.approvalTitle}
-        className="rounded-xl border-2 border-[var(--juman-gold)] bg-[var(--juman-cream)] px-4 py-4 font-[var(--font-juman)]"
+        className="rounded-xl border border-[var(--juman-line)] bg-[var(--juman-cream)] px-4 py-4 font-[var(--font-juman)]"
       >
         <p className="mb-3 text-sm font-bold text-[var(--juman-navy)]">
           {t.approvalTitle}
@@ -107,12 +98,7 @@ export const CreateDraftToolUI = makeAssistantToolUI<CreateDraftArgs, string>({
         </div>
 
         {error && (
-          <div
-            role="alert"
-            className="mb-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"
-          >
-            {t.errorOccurred}: {error}
-          </div>
+          <StatusBox tone="error" role="alert" title={`${t.errorOccurred}: ${error}`} className="mb-3" />
         )}
 
         <p className="mb-3 text-xs text-[var(--juman-muted)]">{t.approvalPending}</p>
