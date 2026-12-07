@@ -57,7 +57,7 @@ function SourceLabel({ finding }: { finding: Finding }) {
           <span className="font-semibold leading-relaxed">{finding.citation_ar}</span>
         )}
         {source.rule_text && (
-          <span className="break-words leading-relaxed">«{source.rule_text}»</span>
+          <span className="break-words leading-relaxed">{source.rule_text}</span>
         )}
       </div>
     );
@@ -113,7 +113,7 @@ export function FindingCard({
         <p className="text-sm text-[var(--juman-ink)]">{finding.message}</p>
         <div className="flex shrink-0 items-center gap-1">
           {finding.strength_label && (
-            <StatusBadge tone={finding.strength === "rule" ? "error" : "note"}>
+            <StatusBadge tone="unchecked">
               {finding.strength_label}
             </StatusBadge>
           )}

@@ -230,9 +230,13 @@ export function ReviewPanel() {
   // Green only when every check ran; otherwise the same words, as not fully checked
   const zeroFindingsTone = modelStatus === "ok" && skippedChecks.length === 0 ? "ok" : "unchecked";
 
-  // Group unchecked items by source
-  const dgaUnchecked = uncheckedClauses.filter((uc) => uc.clause_id);
-  const guideUnchecked = uncheckedClauses.filter((uc) => uc.rule_id && !uc.clause_id);
+  // Group unchecked items by server-provided group_ar
+  const uncheckedGroups: Map<string, UncheckedClause[]> = new Map();
+  for (const uc of uncheckedClauses) {
+    const group = uc.group_ar ?? "";
+    if (!uncheckedGroups.has(group)) uncheckedGroups.set(group, []);
+    uncheckedGroups.get(group)!.push(uc);
+  }
 
   return (
     <div className="flex min-h-screen bg-[var(--juman-paper)]">
@@ -398,54 +402,50 @@ export function ReviewPanel() {
           </StatusBox>
         )}
 
-        {dgaUnchecked.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
-            <span className="text-xs font-semibold text-[var(--juman-ink)]">
-              حالة الضوابط:
-            </span>
-            {dgaUnchecked.map((uc) => (
-              <div key={uc.clause_id} className="text-xs text-[var(--juman-ink)]">
-                <span className="font-semibold">{uc.clause_id}</span>
-                <span className="text-[var(--juman-muted)]"> (ص {uc.page})</span>
-                <span className="break-words"> — «{uc.text}»</span>
-                {uc.status === "partial" && uc.scope_notice && (
-                  <StatusLine tone="unchecked" icon="partial" className="mt-1">
-                    فُحص جزئيًا: {uc.scope_notice}
-                  </StatusLine>
-                )}
-                {uc.status !== "partial" && (
-                  <StatusLine tone="unchecked" className="mt-1">
-                    لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}
-                  </StatusLine>
-                )}
-              </div>
-            ))}
+        {[...uncheckedGroups.entries()].map(([group, items]) => (
+          <div key={group} className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
+            {group && (
+              <span className="text-xs font-semibold text-[var(--juman-ink)]">
+                {group}:
+              </span>
+            )}
+            {items.map((uc) => {
+              const id = uc.clause_id || uc.rule_id || "";
+              const isDga = !!uc.clause_id;
+              return (
+                <div key={id} className="text-xs text-[var(--juman-ink)]">
+                  {isDga ? (
+                    <>
+                      <span className="font-semibold">{uc.clause_id}</span>
+                      <span className="text-[var(--juman-muted)]"> (ص {uc.page})</span>
+                      <span className="break-words"> — «{uc.text}»</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[var(--juman-muted)]">ص {uc.page}: </span>
+                      <span className="break-words">{uc.text}</span>
+                    </>
+                  )}
+                  {uc.status === "partial" && uc.scope_notice && (
+                    <StatusLine tone="unchecked" icon="partial" className="mt-1">
+                      فُحص جزئيًا: {uc.scope_notice}
+                    </StatusLine>
+                  )}
+                  {uc.status === "needs_decision" && (
+                    <StatusLine tone="note" className="mt-1">
+                      {uc.reason}
+                    </StatusLine>
+                  )}
+                  {uc.status !== "partial" && uc.status !== "needs_decision" && (
+                    <StatusLine tone="unchecked" className="mt-1">
+                      لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}
+                    </StatusLine>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        )}
-
-        {guideUnchecked.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
-            <span className="text-xs font-semibold text-[var(--juman-ink)]">
-              حالة قواعد الدليل:
-            </span>
-            {guideUnchecked.map((uc) => (
-              <div key={uc.rule_id} className="text-xs text-[var(--juman-ink)]">
-                <span className="font-semibold">{uc.rule_id}</span>
-                <span className="text-[var(--juman-muted)]"> (ص {uc.page})</span>
-                <span className="break-words"> — «{uc.text}»</span>
-                {uc.status === "needs_decision" ? (
-                  <StatusLine tone="note" className="mt-1">
-                    {uc.reason}
-                  </StatusLine>
-                ) : (
-                  <StatusLine tone="unchecked" className="mt-1">
-                    لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}
-                  </StatusLine>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        ))}
 
         {policyStatus && hasReviewed && (
           <div

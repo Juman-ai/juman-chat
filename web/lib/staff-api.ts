@@ -37,6 +37,7 @@ export type UncheckedClause = {
   page: number;
   status?: "not_checked" | "partial" | "needs_decision";
   scope_notice?: string;
+  group_ar?: string;
   // Why a not_checked clause was not checked; the server writes the wording
   reason?: string;
 };
