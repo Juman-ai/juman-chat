@@ -377,7 +377,7 @@ export function ReviewPanel() {
         )}
 
         {acceptMismatch && (
-          <StatusLine data-testid="accept-mismatch" tone="note" className="text-xs">
+          <StatusLine testId="accept-mismatch" tone="note" className="text-xs">
             تغيّر النص بعد المراجعة. أعد المراجعة.
           </StatusLine>
         )}
