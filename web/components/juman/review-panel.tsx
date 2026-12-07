@@ -40,10 +40,12 @@ export function ReviewPanel() {
   const [skippedChecks, setSkippedChecks] = useState<ReviewResponse["skipped_checks"]>([]);
   const [policyStatus, setPolicyStatus] = useState<PolicyStatus | null>(null);
   const [wordingNotice, setWordingNotice] = useState<string | null>(null);
+  const [activeSources, setActiveSources] = useState<string | null>(null);
   const [modelStatus, setModelStatus] = useState<ReviewResponse["model_status"] | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [hasReviewed, setHasReviewed] = useState(false);
   const [staleIds, setStaleIds] = useState<Set<string>>(new Set());
+  const [acceptMismatch, setAcceptMismatch] = useState<string | null>(null);
   const [suggesting, setSuggesting] = useState(false);
   const [suggestion, setSuggestion] = useState<SuggestMetaResponse | null>(null);
   const [acceptedSuggestion, setAcceptedSuggestion] = useState<Set<SuggestField>>(new Set());
@@ -66,8 +68,11 @@ export function ReviewPanel() {
       setSkippedChecks(res.skipped_checks);
       setPolicyStatus(res.policy_status);
       setWordingNotice(res.wording_notice);
+      setActiveSources(res.active_sources_ar);
       setHasReviewed(true);
     }
+    // Clear accept mismatch after any re-run (findings are fresh)
+    setAcceptMismatch(null);
   }
 
   async function handleReview() {
@@ -139,7 +144,13 @@ export function ReviewPanel() {
     if (!finding.suggestion || !finding.char_pos) return;
     const [start, end] = finding.char_pos;
     const fieldVal = fields[finding.field];
-    // Replace by char_pos, not by string search
+    // Guard: verify the text at char_pos still matches the quote before replacing.
+    // After a previous accept that changed the field length, char_pos may be stale.
+    if (fieldVal.slice(start, end) !== finding.quote) {
+      setAcceptMismatch(finding.id);
+      return;
+    }
+    setAcceptMismatch(null);
     const updated = fieldVal.slice(0, start) + finding.suggestion + fieldVal.slice(end);
     handleFieldChange(finding.field, updated, false);
   }
@@ -218,6 +229,10 @@ export function ReviewPanel() {
 
   // Green only when every check ran; otherwise the same words, as not fully checked
   const zeroFindingsTone = modelStatus === "ok" && skippedChecks.length === 0 ? "ok" : "unchecked";
+
+  // Group unchecked items by source
+  const dgaUnchecked = uncheckedClauses.filter((uc) => uc.clause_id);
+  const guideUnchecked = uncheckedClauses.filter((uc) => uc.rule_id && !uc.clause_id);
 
   return (
     <div className="flex min-h-screen bg-[var(--juman-paper)]">
@@ -357,6 +372,12 @@ export function ReviewPanel() {
           </StatusLine>
         )}
 
+        {acceptMismatch && (
+          <StatusLine data-testid="accept-mismatch" tone="note" className="text-xs">
+            تغيّر النص بعد المراجعة. أعد المراجعة.
+          </StatusLine>
+        )}
+
         {findings.map((f) => (
           <FindingCard
             key={f.id}
@@ -377,12 +398,12 @@ export function ReviewPanel() {
           </StatusBox>
         )}
 
-        {uncheckedClauses.length > 0 && (
+        {dgaUnchecked.length > 0 && (
           <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
             <span className="text-xs font-semibold text-[var(--juman-ink)]">
               حالة الضوابط:
             </span>
-            {uncheckedClauses.map((uc) => (
+            {dgaUnchecked.map((uc) => (
               <div key={uc.clause_id} className="text-xs text-[var(--juman-ink)]">
                 <span className="font-semibold">{uc.clause_id}</span>
                 <span className="text-[var(--juman-muted)]"> (ص {uc.page})</span>
@@ -393,6 +414,30 @@ export function ReviewPanel() {
                   </StatusLine>
                 )}
                 {uc.status !== "partial" && (
+                  <StatusLine tone="unchecked" className="mt-1">
+                    لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}
+                  </StatusLine>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {guideUnchecked.length > 0 && (
+          <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--juman-line)] bg-[var(--juman-cream)] p-3">
+            <span className="text-xs font-semibold text-[var(--juman-ink)]">
+              حالة قواعد الدليل:
+            </span>
+            {guideUnchecked.map((uc) => (
+              <div key={uc.rule_id} className="text-xs text-[var(--juman-ink)]">
+                <span className="font-semibold">{uc.rule_id}</span>
+                <span className="text-[var(--juman-muted)]"> (ص {uc.page})</span>
+                <span className="break-words"> — «{uc.text}»</span>
+                {uc.status === "needs_decision" ? (
+                  <StatusLine tone="note" className="mt-1">
+                    {uc.reason}
+                  </StatusLine>
+                ) : (
                   <StatusLine tone="unchecked" className="mt-1">
                     لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}
                   </StatusLine>
@@ -424,6 +469,10 @@ export function ReviewPanel() {
 
         {wordingNotice && (
           <p className="text-xs text-[var(--juman-muted)]">{wordingNotice}</p>
+        )}
+
+        {activeSources && (
+          <p className="text-xs text-[var(--juman-muted)]">{activeSources}</p>
         )}
       </aside>
     </div>

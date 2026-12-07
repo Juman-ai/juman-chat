@@ -6,14 +6,15 @@ import { type Finding, staffFindingAction } from "@/lib/staff-api";
 import { JumanButton } from "./button";
 import { StatusBadge, StatusBox, basisLabel, findingTone } from "./status";
 
-function SourceLabel({ clauseId, source }: { clauseId: string; source: Finding["source"] }) {
+function SourceLabel({ finding }: { finding: Finding }) {
+  const { source } = finding;
   if (!source) return null;
 
   if (source.source_type === "dga") {
-    const isHeading = clauseId.startsWith("DGA-HEADING");
+    const isHeading = finding.clause_id.startsWith("DGA-HEADING");
     const label = isHeading
       ? `القسم ${source.section ?? ""}، صفحة ${source.page ?? ""}`
-      : `ضابط ${clauseId}، صفحة ${source.page ?? ""}`;
+      : `ضابط ${finding.clause_id}، صفحة ${source.page ?? ""}`;
     return (
       <div className="flex flex-col gap-1 rounded-md bg-[var(--juman-cream)] p-2 text-xs text-[var(--juman-ink)]">
         <span className="font-semibold">
@@ -46,6 +47,19 @@ function SourceLabel({ clauseId, source }: { clauseId: string; source: Finding["
       <span className="text-xs text-[var(--juman-muted)]">
         سياسة الجهة — {source.rule_id ?? ""}
       </span>
+    );
+  }
+
+  if (source.source_type === "adopted_reference") {
+    return (
+      <div className="flex flex-col gap-1 rounded-md bg-[var(--juman-cream)] p-2 text-xs text-[var(--juman-ink)]">
+        {finding.citation_ar && (
+          <span className="font-semibold leading-relaxed">{finding.citation_ar}</span>
+        )}
+        {source.rule_text && (
+          <span className="break-words leading-relaxed">«{source.rule_text}»</span>
+        )}
+      </div>
     );
   }
 
@@ -97,7 +111,14 @@ export function FindingCard({
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-[var(--juman-ink)]">{finding.message}</p>
-        <StatusBadge tone={tone}>{basisLabel(finding.basis)}</StatusBadge>
+        <div className="flex shrink-0 items-center gap-1">
+          {finding.strength_label && (
+            <StatusBadge tone={finding.strength === "rule" ? "error" : "note"}>
+              {finding.strength_label}
+            </StatusBadge>
+          )}
+          <StatusBadge tone={tone}>{basisLabel(finding.basis)}</StatusBadge>
+        </div>
       </div>
 
       {finding.quote && (
@@ -121,7 +142,7 @@ export function FindingCard({
           </div>
         ))}
 
-      <SourceLabel clauseId={finding.clause_id} source={finding.source} />
+      <SourceLabel finding={finding} />
 
       {accepted ? null : canAccept ? (
         <div className="flex gap-2">

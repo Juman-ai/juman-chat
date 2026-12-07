@@ -13,8 +13,11 @@ export type Finding = {
   quote: string;
   suggestion: string | null;
   char_pos: [number, number] | null;
+  strength: "rule" | "recommendation" | null;
+  strength_label: string | null;
+  citation_ar: string | null;
   source: {
-    source_type: "dga" | "policy";
+    source_type: "dga" | "policy" | "adopted_reference";
     doc_id?: string;
     doc_title?: string;
     clause_id?: string;
@@ -22,15 +25,17 @@ export type Finding = {
     page?: number;
     section?: string;
     rule_id?: string;
+    rule_text?: string;
     url?: string;
   } | null;
 };
 
 export type UncheckedClause = {
-  clause_id: string;
+  clause_id?: string;
+  rule_id?: string;
   text: string;
   page: number;
-  status?: "not_checked" | "partial";
+  status?: "not_checked" | "partial" | "needs_decision";
   scope_notice?: string;
   // Why a not_checked clause was not checked; the server writes the wording
   reason?: string;
@@ -47,6 +52,7 @@ export type ReviewResponse = {
   findings: Finding[];
   unchecked_clauses: UncheckedClause[];
   wording_notice: string | null;
+  active_sources_ar: string | null;
   // "off": the model check is switched off on the server; no retry banner
   model_status: "ok" | "failed" | "timeout" | "not_run" | "off" | null;
   policy_status: PolicyStatus;
