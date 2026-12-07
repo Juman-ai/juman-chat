@@ -113,9 +113,9 @@ export function FindingCard({
         <p className="text-sm text-[var(--juman-ink)]">{finding.message}</p>
         <div className="flex shrink-0 items-center gap-1">
           {finding.strength_label && (
-            <StatusBadge tone="unchecked">
+            <span className="inline-flex shrink-0 items-center rounded-md border border-[var(--juman-line)] bg-[var(--juman-paper)] px-2 py-0.5 text-xs text-[var(--juman-muted)]">
               {finding.strength_label}
-            </StatusBadge>
+            </span>
           )}
           <StatusBadge tone={tone}>{basisLabel(finding.basis)}</StatusBadge>
         </div>
