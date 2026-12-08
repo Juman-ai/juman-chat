@@ -467,7 +467,7 @@ export function ReviewPanel() {
           </div>
         )}
 
-        {wordingNotice && (
+        {wordingNotice && !activeSources && (
           <p className="text-xs text-[var(--juman-muted)]">{wordingNotice}</p>
         )}
 

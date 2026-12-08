@@ -16,6 +16,7 @@ export type Finding = {
   strength: "rule" | "recommendation" | null;
   strength_label: string | null;
   citation_ar: string | null;
+  context_ar: string | null;
   source: {
     source_type: "dga" | "policy" | "adopted_reference";
     doc_id?: string;

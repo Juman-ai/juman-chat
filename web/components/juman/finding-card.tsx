@@ -121,9 +121,9 @@ export function FindingCard({
         </div>
       </div>
 
-      {finding.quote && (
+      {(finding.context_ar || finding.quote) && (
         <blockquote className="break-words border-r-2 border-[var(--juman-line)] pr-3 text-xs leading-relaxed text-[var(--juman-muted)]">
-          {finding.quote}
+          {finding.context_ar ?? finding.quote}
         </blockquote>
       )}
 
