@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { JumanButton } from "@/components/juman/button";
 import { StaffGate } from "@/components/juman/staff-gate";
 import { ReviewPanel } from "@/components/juman/review-panel";
-import { onStaffAuthFailure, staffCheckSession, staffLogout } from "@/lib/staff-api";
+import { type ContentType, onStaffAuthFailure, staffCheckSession, staffLogout } from "@/lib/staff-api";
 
 export default function StaffPage() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -14,6 +14,8 @@ export default function StaffPage() {
   // Tenant whose workspace is mounted. Non-null keeps the panel (and its text) in memory
   // under the overlay gate after a 401/403. Staff text is never written to storage.
   const [workspaceTenant, setWorkspaceTenant] = useState<string | null>(null);
+  // Content types from the server for the active tenant
+  const [contentTypes, setContentTypes] = useState<ContentType[]>([]);
   // Bumped to remount ReviewPanel empty when the next login is for another tenant
   const [panelKey, setPanelKey] = useState(0);
 
@@ -27,6 +29,7 @@ export default function StaffPage() {
     staffCheckSession().then((result) => {
       if (result.ok) {
         setWorkspaceTenant(result.tenantId);
+        setContentTypes(result.contentTypes);
         setAuthenticated(true);
       } else {
         setGateMessage(result.message);
@@ -72,7 +75,7 @@ export default function StaffPage() {
             سجّل الخروج
           </JumanButton>
         </div>
-        <ReviewPanel key={panelKey} />
+        <ReviewPanel key={panelKey} contentTypes={contentTypes} />
       </div>
       {!authenticated && (
         // key: a later 401/403 while the gate is open shows that failure's message

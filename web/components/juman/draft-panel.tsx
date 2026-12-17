@@ -10,10 +10,12 @@ type UseDraftPayload = { title: string; meta_description: string; body: string }
 
 export function DraftPanel({
   keyword,
+  contentType,
   currentFields,
   onUseDraft,
 }: {
   keyword: string;
+  contentType?: string | null;
   currentFields: { title: string; meta_description: string; body: string };
   onUseDraft: (draft: UseDraftPayload) => void;
 }) {
@@ -29,7 +31,7 @@ export function DraftPanel({
     setResult(null);
     setConfirmReplace(false);
     try {
-      const res = await staffDraft({ notes, keyword: keyword || null });
+      const res = await staffDraft({ notes, keyword: keyword || null, content_type: contentType });
       setResult(res);
     } catch (e) {
       setError(e instanceof Error ? e.message : "فشل إنشاء المسودة");

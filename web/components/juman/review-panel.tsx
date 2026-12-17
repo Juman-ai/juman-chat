@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  type ContentType,
   type Finding,
   type PolicyStatus,
   type ReviewResponse,
@@ -33,7 +34,7 @@ const EMPTY_FIELDS: Fields = {
   keyword: "",
 };
 
-export function ReviewPanel() {
+export function ReviewPanel({ contentTypes = [] }: { contentTypes?: ContentType[] }) {
   const [fields, setFields] = useState<Fields>(EMPTY_FIELDS);
   const [findings, setFindings] = useState<Finding[]>([]);
   const [uncheckedClauses, setUncheckedClauses] = useState<UncheckedClause[]>([]);
@@ -49,6 +50,7 @@ export function ReviewPanel() {
   const [suggesting, setSuggesting] = useState(false);
   const [suggestion, setSuggestion] = useState<SuggestMetaResponse | null>(null);
   const [acceptedSuggestion, setAcceptedSuggestion] = useState<Set<SuggestField>>(new Set());
+  const [selectedContentType, setSelectedContentType] = useState<string | null>(null);
 
   const manuallyEditedFields = useRef<Set<string>>(new Set());
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -348,9 +350,27 @@ export function ReviewPanel() {
           </JumanButton>
         </div>
 
+        {/* Content type select — shown only when the tenant has prompt files */}
+        {contentTypes.length > 0 && (
+          <label className="flex flex-col gap-1" data-testid="content-type-select">
+            <span className="text-sm font-semibold text-[var(--juman-ink)]">نوع المحتوى</span>
+            <select
+              className={`rounded-[12px] border border-[var(--juman-line)] bg-[var(--juman-paper)] px-3 py-2 text-sm text-[var(--juman-ink)] ${FOCUS_RING}`}
+              value={selectedContentType ?? ""}
+              onChange={(e) => setSelectedContentType(e.target.value || null)}
+            >
+              <option value="">— اختر —</option>
+              {contentTypes.map((ct) => (
+                <option key={ct.id} value={ct.id}>{ct.label}</option>
+              ))}
+            </select>
+          </label>
+        )}
+
         {/* Draft panel — always available */}
         <DraftPanel
           keyword={fields.keyword}
+          contentType={selectedContentType}
           currentFields={{ title: fields.title, meta_description: fields.meta_description, body: fields.body }}
           onUseDraft={(draft) => {
             handleFieldChange("title", draft.title, false);

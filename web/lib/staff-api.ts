@@ -101,8 +101,10 @@ async function reportAuthFailure(res: Response): Promise<void> {
 }
 
 // message is set only on 403, for the gate to show; 401 and network errors show the bare gate
+export type ContentType = { id: string; label: string };
+
 export async function staffCheckSession(): Promise<
-  { ok: true; tenantId: string } | { ok: false; message: string | null }
+  { ok: true; tenantId: string; contentTypes: ContentType[] } | { ok: false; message: string | null }
 > {
   try {
     const res = await fetch(`${API_URL}/staff/session`, {
@@ -111,7 +113,7 @@ export async function staffCheckSession(): Promise<
     if (res.status === 403) return { ok: false, message: await serverMessage(res) };
     if (!res.ok) return { ok: false, message: null };
     const body = await res.json();
-    return { ok: true, tenantId: body.tenant_id };
+    return { ok: true, tenantId: body.tenant_id, contentTypes: body.content_types ?? [] };
   } catch {
     return { ok: false, message: null };
   }
@@ -207,6 +209,7 @@ export type DraftResponse = {
 export async function staffDraft(payload: {
   notes: string;
   keyword: string | null;
+  content_type?: string | null;
 }): Promise<DraftResponse> {
   const res = await fetch(`${API_URL}/staff/draft`, {
     method: "POST",
