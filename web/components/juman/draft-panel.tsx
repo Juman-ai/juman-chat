@@ -155,10 +155,7 @@ export function DraftPanel({
               {result.review.findings.map((f, i) => (
                 <div key={i} className="flex items-start gap-2 text-xs text-[var(--juman-ink)]">
                   <StatusBadge tone={findingTone(f.basis, !!f.clause_id)}>{basisLabel(f.basis)}</StatusBadge>
-                  <p className="min-w-0 break-words">
-                    <span className="font-semibold">{f.check_id}: </span>
-                    {f.message}
-                  </p>
+                  <p className="min-w-0 break-words">{f.message}</p>
                 </div>
               ))}
             </div>

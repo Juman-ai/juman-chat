@@ -436,7 +436,12 @@ export function ReviewPanel() {
                       {uc.reason}
                     </StatusLine>
                   )}
-                  {uc.status !== "partial" && uc.status !== "needs_decision" && (
+                  {uc.status === "decided" && (
+                    <StatusLine tone="unchecked" className="mt-1">
+                      {uc.reason}
+                    </StatusLine>
+                  )}
+                  {uc.status !== "partial" && uc.status !== "needs_decision" && uc.status !== "decided" && (
                     <StatusLine tone="unchecked" className="mt-1">
                       لم يُفحص{uc.reason ? `: ${uc.reason}` : ""}
                     </StatusLine>

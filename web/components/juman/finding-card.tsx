@@ -44,9 +44,7 @@ function SourceLabel({ finding }: { finding: Finding }) {
 
   if (source.source_type === "policy") {
     return (
-      <span className="text-xs text-[var(--juman-muted)]">
-        سياسة الجهة — {source.rule_id ?? ""}
-      </span>
+      <span className="text-xs text-[var(--juman-muted)]">{finding.citation_ar ?? "سياسة الجهة"}</span>
     );
   }
 
